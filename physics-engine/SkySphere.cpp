@@ -23,7 +23,8 @@ void SkySphere::Draw(Camera& camera)
     shader.Activate();
 
     glDepthMask(GL_FALSE);
-
+    // Enable face culling so GL_FRONT actually hides the outside and draws the inside of the sphere.
+    glEnable(GL_CULL_FACE);
     glCullFace(GL_FRONT);
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), camera.Position);
@@ -40,5 +41,6 @@ void SkySphere::Draw(Camera& camera)
     );
 
     glCullFace(GL_BACK);
+    glDisable(GL_CULL_FACE);
     glDepthMask(GL_TRUE);
 }

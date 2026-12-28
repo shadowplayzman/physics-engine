@@ -1,4 +1,4 @@
-#include"shaderClass.h"
+#include"ShaderClass.h"
 #include<glm/glm.hpp>
 
 // Reads a text file and outputs a string with everything in the text file

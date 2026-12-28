@@ -36,46 +36,33 @@ uniform bool hasDiffuseTexture;
 uniform bool hasSpecularTexture;
 
 vec4 pointLight(){
-	vec3 lightVec=lightPos - crntPos;
-	float dist=length(lightVec);
-	float a=2.0;
-	float b=0.7;
-	float inten=1.0f/(a*dist*dist+b*dist+1.0f);
-	// ambient lighting
-	float ambient = 0.40f;
+	vec3 lightVec = lightPos - crntPos;
+	float dist = length(lightVec);
 
-	//for checking if mesh has textutre or not
+	// Keep ambient low so the night side reads clearly while staying slightly visible.
+	float ambient = 0.15f;
 
-	vec4 diffuseColor;
+	vec4 diffuseColor = hasDiffuseTexture
+		? texture(diffuse0, texCoord)
+		: vec4(materialDiffuseColor, 1.0f);
 
-	if(hasDiffuseTexture){
-		diffuseColor=texture(diffuse0,texCoord);}
-	else{
-		diffuseColor=vec4(materialDiffuseColor,1.0f);}
+	float specMap = hasSpecularTexture
+		? texture(specular0, texCoord).r
+		: 1.0f;
 
-	float specMap;
-
-	if(hasSpecularTexture){
-		specMap=texture(specular0,texCoord).r;}
-	else{
-		specMap=1.0f;}
-
-	// diffuse lighting
 	vec3 normal = normalize(Normal);
-	vec3 lightDirection = normalize(lightVec);
+	// Avoid normalize(vec3(0)) -> NaN if a fragment sits right at the light origin.
+	vec3 lightDirection = (dist > 0.0001f) ? (lightVec / dist) : vec3(0.0f, 1.0f, 0.0f);
 	float diffuse = max(dot(normal, lightDirection), 0.0f);
 
-	// specular lighting
+	// No harsh 1/d^2 falloff here so outer planets (Saturn, Neptune, etc.) remain visibly lit.
 	float specularLight = 0.50f;
 	vec3 viewDirection = normalize(camPos - crntPos);
 	vec3 reflectionDirection = reflect(-lightDirection, normal);
-	float specAmount = pow(max(dot(viewDirection, reflectionDirection), 0.0f), materialShininess);
-	float specular = specAmount * specularLight;
+	float specAmount = pow(max(dot(viewDirection, reflectionDirection), 0.0f), max(materialShininess, 1.0f));
+	vec3 specular = specAmount * specularLight * specMap * materialSpecularColor;
 
-
-
-	// outputs final color
-	return (diffuseColor * lightColor * (diffuse*inten + ambient )+specMap*specular*inten)*lightColor;
+	return vec4((diffuseColor.rgb * (diffuse + ambient) + specular) * lightColor.rgb, diffuseColor.a);
 }
 vec4 direcLight(){
 	vec3 lightVec=lightPos - crntPos;
@@ -171,6 +158,6 @@ if(materialEmissive)
 }
 else
 {
-    FragColor = direcLight();
+    FragColor = pointLight();
 }
    }

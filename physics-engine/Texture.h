@@ -1,7 +1,7 @@
 #ifndef TEXTURE_CLASS_H
 #define TEXTURE_CLASS_H
 
-#include<GL/glew.h>
+#include<glad/glad.h>
 #include<stb_image.h>
 
 #include"ShaderClass.h"

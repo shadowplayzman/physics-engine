@@ -1,4 +1,5 @@
 #include"Texture.h"
+#include<stdexcept>
 
 Texture::Texture(const char* image, const char* textype, GLuint slot) {
 	type = textype;
@@ -13,8 +14,7 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 		throw std::runtime_error("Texture loading failed");
 	}
 
-	//generate and binding the texture to the variable
-	GLuint texture;
+	// Generate and bind the texture object
 	glGenTextures(1, &ID);
 	glActiveTexture(GL_TEXTURE0+slot);
 	unit = slot;
@@ -50,9 +50,10 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 			bytes);
 	}
 	else if (numColch == 1) {
+		// Use GL_RED as internal format to match 1-channel source data.
 		glTexImage2D(GL_TEXTURE_2D,
 			0,
-			GL_RGBA,
+			GL_RED,
 			widthImg,
 			heightImg,
 			0,
@@ -62,6 +63,7 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 	}
 	else
 	{
+		stbi_image_free(bytes);
 		throw std::invalid_argument("Automatic Texture type recongitniton failed");
 	}
 	
@@ -74,7 +76,8 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 }
 
 void Texture::texunit(Shader& shader, const char* uniform, GLuint unit) {
-
+	// Keep the stored slot in sync so Bind() activates the same texture unit.
+	this->unit = unit;
 	GLuint texUni = glGetUniformLocation(shader.ID, uniform);
 	shader.Activate();
 	glUniform1i(texUni, unit);

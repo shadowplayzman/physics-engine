@@ -48,7 +48,8 @@ void Mesh::Draw(Shader& shader,
 	if (material.specularTexture != nullptr) {
 		glUniform1i(glGetUniformLocation(shader.ID, "hasSpecularTexture"), 1);
 
-		material.specularTexture->texunit(shader, "specular0", 0);
+		// Bind specular map to texture unit 1 so it does not overwrite diffuse0 on unit 0.
+		material.specularTexture->texunit(shader, "specular0", 1);
 		material.specularTexture->Bind();
 	}
 	else
@@ -67,7 +68,8 @@ void Mesh::Draw(Shader& shader,
 		material.specularColor.z);
 
 	glUniform1f(glGetUniformLocation(shader.ID, "materialShininess"), material.shininess);
-	glUniform1f(glGetUniformLocation(shader.ID, "materialEmissive"), material.emissive);
+	// GLSL `bool` uniforms must be uploaded with glUniform1i (glUniform1f triggers GL_INVALID_OPERATION).
+	glUniform1i(glGetUniformLocation(shader.ID, "materialEmissive"), material.emissive ? 1 : 0);
 	glUniform1f(glGetUniformLocation(shader.ID, "materialEmissionStrength"), material.emissionStrength);
 
 	glUniform3f(glGetUniformLocation(shader.ID, "camPos"), camera.Position.x, camera.Position.y, camera.Position.z);

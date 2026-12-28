@@ -5,5 +5,6 @@ out vec4 FragColor;
 uniform vec3 trailColor;
 void main()
 {
-FragColor = vec4(trailColor,0.1);
-   }
+	// With GL_BLEND enabled, 0.65 keeps trails softly translucent without disappearing.
+	FragColor = vec4(trailColor, 0.65);
+}

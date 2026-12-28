@@ -27,7 +27,7 @@ static void DrawSimulationTime(double seconds) {
 
     int minutes = static_cast<int>(seconds / SecondsPerMinute);
 
-    ImGui::Text("Simulation TIme");
+    ImGui::Text("Simulation Time");
 
     ImGui::Text("%d Years", years);
     ImGui::Text("%d Days", days);
@@ -70,11 +70,14 @@ void SandBoxUI::DrawSimulationWindow(SimulationSettings& settings, SimulationSta
         case SimulationState::CameraTranstion:
             stateString = "Camera Transition";
             break;
+        case SimulationState::Paused:
+            stateString = "Paused";
+            break;
     }
 
     ImGui::Text("State: %s", stateString);
 
-    ImGui::Text("Bodies:%d", universe.BodyCount());
+    ImGui::Text("Bodies: %zu", universe.BodyCount());
 
     if (body != nullptr) {
         ImGui::Text("Target: %s", body->Name.c_str());
@@ -90,15 +93,20 @@ void SandBoxUI::DrawSimulationWindow(SimulationSettings& settings, SimulationSta
 }
 void SandBoxUI::DrawPlanetWindow(SimulationSettings& settings, SimulationState& simulationState, Universe& universe, Camera& camera) {
     CelestialBody* body = camera.GetTargetBody();
-    double radiusPercentage = (body->radius / body->originalRadius) * 100;
-    double massPercentage = (body->mass / body->originalMass) * 100;
     double min = 1.0;
     double max = 500.0;
 
-
     ImGui::Begin("Planet Inspector");
 
+    // Check for nullptr BEFORE reading body->radius or body->mass to prevent crashes.
     if (body != nullptr) {
+        double radiusPercentage = (body->originalRadius > 0.0)
+            ? (body->radius / body->originalRadius) * 100.0
+            : 100.0;
+        double massPercentage = (body->originalMass > 0.0)
+            ? (body->mass / body->originalMass) * 100.0
+            : 100.0;
+
         ImGui::Text("Name: %s", body->Name.c_str());
         ImGui::Separator();
         ImGui::Checkbox("Preserve Density", &preserveDensity);
@@ -109,16 +117,19 @@ void SandBoxUI::DrawPlanetWindow(SimulationSettings& settings, SimulationState& 
                 "updates the mass to keep density constant.");
         }
 
-        ImGui::SliderScalar("Radius", ImGuiDataType_Double, &radiusPercentage, &min, &max, "%.0f%%");
-        body->SetRadiusPercentage(radiusPercentage, preserveDensity);
+        // Only update body values when the user actually moves a slider (avoids rounding drift each frame).
+        if (ImGui::SliderScalar("Radius", ImGuiDataType_Double, &radiusPercentage, &min, &max, "%.0f%%")) {
+            body->SetRadiusPercentage(radiusPercentage, preserveDensity);
+        }
         ImGui::Text("Actual Radius: %.2e m", body->radius);
         if (preserveDensity) {
             ImGui::Text("Actual Mass: %.3e kg ", body->mass);
         }
         else
         {
-            ImGui::SliderScalar("Mass", ImGuiDataType_Double, &massPercentage, &min, &max,"%.0f%%");
-            body->SetMassPercentage(massPercentage);
+            if (ImGui::SliderScalar("Mass", ImGuiDataType_Double, &massPercentage, &min, &max,"%.0f%%")) {
+                body->SetMassPercentage(massPercentage);
+            }
             ImGui::Text("Actual Mass: %.3e kg ", body->mass);
         }
         ImGui::Separator();
@@ -141,10 +152,13 @@ void SandBoxUI::DrawPlanetWindow(SimulationSettings& settings, SimulationState& 
         ImGui::Text("Z: %.2f m/s", body->velocity.z);
         
         glm::dvec3 velocity = body->velocity;
-        ImGui::InputDouble("Velocity X", &velocity.x);
-        ImGui::InputDouble("Velocity Y", &velocity.y);
-        ImGui::InputDouble("Velocity Z", &velocity.z);
-        body->SetVelocity(velocity);
+        bool velocityChanged = false;
+        velocityChanged |= ImGui::InputDouble("Velocity X", &velocity.x);
+        velocityChanged |= ImGui::InputDouble("Velocity Y", &velocity.y);
+        velocityChanged |= ImGui::InputDouble("Velocity Z", &velocity.z);
+        if (velocityChanged) {
+            body->SetVelocity(velocity);
+        }
 
         ImGui::Separator();
         ImGui::Text("Position");
@@ -155,7 +169,7 @@ void SandBoxUI::DrawPlanetWindow(SimulationSettings& settings, SimulationState& 
         ImGui::Text("Trails");
         ImGui::InputInt("Trail Length", &body->trailSettings.displayedPoints);
         body->trailSettings.displayedPoints = std::clamp(body->trailSettings.displayedPoints, 1, 5000);
-        ImGui::Text("Trail Points: %d", body->trail.size());
+        ImGui::Text("Trail Points: %zu", body->trail.size());
         ImGui::Separator();
         ImGui::ColorEdit3("Trail Color", &body->trailSettings.color.x);
     }
