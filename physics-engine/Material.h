@@ -19,6 +19,10 @@ class Material {
 		bool  emissive = false;
 		float emissionStrength = 1.0f;
 
+		// Optional Fresnel rim glow for planets with atmospheres (linear/sRGB color tint + intensity).
+		glm::vec3 atmosphereColor = glm::vec3(0.0f);
+		float atmosphereStrength = 0.0f;
+
 		Material();
 };
 

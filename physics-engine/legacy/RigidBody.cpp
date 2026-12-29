@@ -28,5 +28,6 @@ void Rigidbody::Integrate(float dt) {
 	}
 	glm::vec3 acceleration = accumulatedForce * inverseMass;
 	velocity += acceleration * dt;
-	transform->position += velocity * dt;
+	// Cast float velocity step to double precision to match Transform::position (glm::dvec3).
+	transform->position += glm::dvec3(velocity * dt);
 }

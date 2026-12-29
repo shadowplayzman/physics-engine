@@ -2,11 +2,12 @@
 #include"CelestialBody.h"
 #include"Constants.h"
 
-#include<GL/glew.h>
+#include<glad/glad.h>
 #include<glm/glm.hpp>
 
 void TrailRenderer::Draw(const CelestialBody& body, Shader& shader, Camera& camera) {
-	if (body.trail.size() < 2)
+	// Respect the per-body trail visibility flag as well as minimum point count.
+	if (!body.trailSettings.visible || body.trail.size() < 2)
 		return;
 	shader.Activate();
 	shader.SetVec3("trailColor", body.trailSettings.color);

@@ -3,6 +3,7 @@
 #include"Universe.h"
 #include"CelestialBody.h"
 #include"mesh.h"
+#include<algorithm>
 void PlanetSpawner::loadTemplate() {
 	switch (SelectedTemplate) {
 	case Template::Sun:
@@ -123,12 +124,13 @@ void PlanetSpawner::loadTemplate() {
 
 		break;
 	case Template::Custom:
-		name = "Name";
-		radius = 0.0;
-		mass = 0.0;
+		// Safe non-zero defaults so spawning a Custom body can't cause divide-by-zero NaNs.
+		name = "New Planet";
+		radius = Constants::Earth::Radius;
+		mass = Constants::Earth::Mass;
 
-		position = glm::dvec3(0.0, 0.0, 0.0);
-		velocity = glm::dvec3(0.0,0.0, 0.0);
+		position = glm::dvec3(Constants::Earth::Distance, 0.0, 0.0);
+		velocity = glm::dvec3(0.0, Constants::Earth::OrbitalSpeed, 0.0);
 		trailColor = glm::vec3(0.20f, 0.35f, 1.00f);
 		planetColor = glm::vec3(0.20f, 0.35f, 1.00f);
 
@@ -141,25 +143,18 @@ void PlanetSpawner::loadTemplate() {
 }
 }
 void PlanetSpawner::Spawn(Universe& universe, Mesh& sphereMesh) {
-	CelestialBody* body = new CelestialBody(mass, radius);
+	// Ensure mass and radius stay strictly positive to avoid NaNs in gravity and UI percentages.
+	double safeMass = std::max(mass, 1.0);
+	double safeRadius = std::max(radius, 1.0);
+
+	CelestialBody* body = new CelestialBody(safeMass, safeRadius);
 
 	body->Name = name;
-
-	body->mass = mass;
-	body->radius = radius;
-
-	body->originalMass = mass;
-	body->originalRadius = radius;
-
 	body->transform.position = position;
 	body->velocity = velocity;
 
-	body->trailSettings.color = trailColor;
-
 	body->renderable.mesh = &sphereMesh;
-
 	body->renderable.material.diffusecolor = planetColor;
-
 	body->trailSettings.color = trailColor;
 
 	universe.AddBody(body);

@@ -77,13 +77,13 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDIr)\external\GLEW\include;$(SolutionDIr)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDir)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;$(SolutionDir)\external\GLEW\lib\Release\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;glew32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -98,13 +98,13 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDIr)\external\GLEW\include;$(SolutionDIr)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDir)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;$(SolutionDir)\external\GLEW\lib\Release\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;glew32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -117,13 +117,13 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDIr)\external\GLEW\include;$(SolutionDIr)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDir)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;$(SolutionDir)\external\GLEW\lib\Release\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;glew32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -138,47 +138,43 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDIr)\external\GLEW\include;$(SolutionDIr)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\IMGUI\backends;$(ProjectDir)\IMGUI;$(SolutionDir)\external\json;$(SolutionDir)\external\stb;$(SolutionDir)\external\glm;$(SolutionDir)\external\GLFW\include;$(SolutionDir)\external\GLAD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;$(SolutionDir)\external\GLEW\lib\Release\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;glew32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\external\GLFW\lib-vc2022;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\external\GLAD\src\glad.c" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="CelestialBody.cpp" />
-    <ClCompile Include="Circle.cpp" />
-    <ClCompile Include="Collider.cpp" />
-    <ClCompile Include="CollisonSystem.cpp" />
     <ClCompile Include="EBO.cpp" />
     <ClCompile Include="GravitySolver.cpp" />
     <ClCompile Include="IMGUI\backends\imgui_impl_glfw.cpp" />
     <ClCompile Include="IMGUI\backends\imgui_impl_opengl3.cpp" />
     <ClCompile Include="IMGUI\imgui.cpp" />
-    <ClCompile Include="IMGUI\imgui_demo.cpp" />
+    <ClCompile Include="IMGUI\imgui_demo.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="IMGUI\imgui_draw.cpp" />
     <ClCompile Include="IMGUI\imgui_tables.cpp" />
     <ClCompile Include="IMGUI\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="mesh.cpp" />
-    <ClCompile Include="Model.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="PhysicsWorld.cpp" />
     <ClCompile Include="PlanetSpawner.cpp" />
+    <ClCompile Include="PostProcessor.cpp" />
     <ClCompile Include="PrimitiveMeshFactory.cpp" />
     <ClCompile Include="Renderable.cpp" />
-    <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="SandBoxUI.cpp" />
     <ClCompile Include="ShaderClass.cpp" />
     <ClCompile Include="SimulationSettings.cpp" />
@@ -193,10 +189,14 @@
     <ClCompile Include="VBO.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="bloom_extract.frag" />
+    <None Include="blur.frag" />
+    <None Include="composite.frag" />
     <None Include="default.frag" />
     <None Include="default.vert" />
-    <None Include="light.frag" />
-    <None Include="light.vert" />
+    <None Include="postprocess.vert" />
+    <None Include="saturn_ring.frag" />
+    <None Include="saturn_ring.vert" />
     <None Include="skysphere.frag" />
     <None Include="skysphere.vert" />
     <None Include="trail.frag" />
@@ -205,8 +205,6 @@
   <ItemGroup>
     <ClInclude Include="Camera.h" />
     <ClInclude Include="CelestialBody.h" />
-    <ClInclude Include="Collider.h" />
-    <ClInclude Include="CollisonSystem.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="EBO.h" />
     <ClInclude Include="GravitySolver.h" />
@@ -221,18 +219,10 @@
     <ClInclude Include="IMGUI\imstb_truetype.h" />
     <ClInclude Include="Material.h" />
     <ClInclude Include="mesh.h" />
-    <ClInclude Include="Model.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="Circle.h" />
-    <ClInclude Include="PhysicsWorld.h" />
     <ClInclude Include="PlanetSpawer.h" />
+    <ClInclude Include="PostProcessor.h" />
     <ClInclude Include="PrimitiveMeshFactory.h" />
     <ClInclude Include="Renderable.h" />
-    <ClInclude Include="RigidBody.h" />
     <ClInclude Include="SandBoxUI.h" />
     <ClInclude Include="ShaderClass.h" />
     <ClInclude Include="SimulationSettings.h" />
@@ -248,13 +238,11 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="earth.png" />
-    <Image Include="gojo.png" />
     <Image Include="jupiter.png" />
     <Image Include="mars.png" />
     <Image Include="mercury.png" />
     <Image Include="neptune.png" />
     <Image Include="saturn.png" />
-    <Image Include="saturnRing.png" />
     <Image Include="stars.jpg" />
     <Image Include="sun.png" />
     <Image Include="uranus.png" />

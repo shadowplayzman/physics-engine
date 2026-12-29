@@ -14,7 +14,8 @@ void SolarSystemFactory::CreateSun(Universe& universe, Mesh& sphereMesh, Texture
 	sun->originalMass = sun->mass;
 	sun->originalRadius = sun->radius;
 	sun->renderable.material.emissive = true;
-	sun->renderable.material.emissionStrength = 2.0f;
+	// Push above the HDR bloom threshold (1.05) so the Sun produces a strong, warm halo.
+	sun->renderable.material.emissionStrength = 3.8f;
 	sun->Name = "Sun";
 	universe.AddBody(sun);
 }
@@ -45,6 +46,10 @@ void SolarSystemFactory::CreateVenus(Universe& universe, Mesh& sphereMesh, Textu
 	venus->radius = Constants::Venus::Radius;
 	venus->originalMass = venus->mass;
 	venus->originalRadius = venus->radius;
+	venus->renderable.material.atmosphereColor = glm::vec3(0.95f, 0.80f, 0.45f);
+	venus->renderable.material.atmosphereStrength = 0.65f;
+	venus->renderable.material.specularColor = glm::vec3(0.18f);
+	venus->renderable.material.shininess = 16.0f;
 	venus->Name = "Venus";
 	universe.AddBody(venus);
 }
@@ -60,6 +65,10 @@ void SolarSystemFactory::CreateEarth(Universe& universe, Mesh& sphereMesh, Textu
 	earth->radius = Constants::Earth::Radius;
 	earth->originalMass = earth->mass;
 	earth->originalRadius = earth->radius;
+	earth->renderable.material.atmosphereColor = glm::vec3(0.28f, 0.60f, 1.00f);
+	earth->renderable.material.atmosphereStrength = 0.85f;
+	earth->renderable.material.specularColor = glm::vec3(0.35f);
+	earth->renderable.material.shininess = 32.0f;
 	earth->Name = "Earth";
 	universe.AddBody(earth);
 }
@@ -75,6 +84,10 @@ void SolarSystemFactory::CreateMars(Universe& universe, Mesh& sphereMesh, Textur
 	mars->radius = Constants::Mars::Radius;
 	mars->originalMass = mars->mass;
 	mars->originalRadius = mars->radius;
+	mars->renderable.material.atmosphereColor = glm::vec3(0.88f, 0.42f, 0.25f);
+	mars->renderable.material.atmosphereStrength = 0.35f;
+	mars->renderable.material.specularColor = glm::vec3(0.08f);
+	mars->renderable.material.shininess = 12.0f;
 	mars->Name = "Mars";
 	universe.AddBody(mars);
 }
@@ -90,6 +103,10 @@ void SolarSystemFactory::CreateJupiter(Universe& universe, Mesh& sphereMesh, Tex
 	jupiter->radius = Constants::Jupiter::Radius;
 	jupiter->originalMass = jupiter->mass;
 	jupiter->originalRadius = jupiter->radius;
+	jupiter->renderable.material.atmosphereColor = glm::vec3(0.85f, 0.68f, 0.48f);
+	jupiter->renderable.material.atmosphereStrength = 0.30f;
+	jupiter->renderable.material.specularColor = glm::vec3(0.12f);
+	jupiter->renderable.material.shininess = 16.0f;
 	jupiter->Name = "Jupiter";
 	universe.AddBody(jupiter);
 
@@ -105,6 +122,10 @@ void SolarSystemFactory::CreateSaturn(Universe& universe, Mesh& sphereMesh, Text
 	saturn->radius = Constants::Saturn::Radius;
 	saturn->originalMass = saturn->mass;
 	saturn->originalRadius = saturn->radius;
+	saturn->renderable.material.atmosphereColor = glm::vec3(0.90f, 0.82f, 0.58f);
+	saturn->renderable.material.atmosphereStrength = 0.28f;
+	saturn->renderable.material.specularColor = glm::vec3(0.12f);
+	saturn->renderable.material.shininess = 16.0f;
 	saturn->Name = "Saturn";
 	universe.AddBody(saturn);
 
@@ -121,6 +142,10 @@ void SolarSystemFactory::CreateUranus(Universe& universe, Mesh& sphereMesh, Text
 	uranus->radius = Constants::Uranus::Radius;
 	uranus->originalMass = uranus->mass;
 	uranus->originalRadius = uranus->radius;
+	uranus->renderable.material.atmosphereColor = glm::vec3(0.45f, 0.88f, 0.96f);
+	uranus->renderable.material.atmosphereStrength = 0.55f;
+	uranus->renderable.material.specularColor = glm::vec3(0.18f);
+	uranus->renderable.material.shininess = 20.0f;
 	uranus->Name = "Uranus";
 	universe.AddBody(uranus);
 
@@ -137,6 +162,10 @@ void SolarSystemFactory::CreateNeptune(Universe& universe, Mesh& sphereMesh, Tex
 	neptune->radius = Constants::Neptune::Radius;
 	neptune->originalMass = neptune->mass;
 	neptune->originalRadius = neptune->radius;
+	neptune->renderable.material.atmosphereColor = glm::vec3(0.25f, 0.48f, 1.00f);
+	neptune->renderable.material.atmosphereStrength = 0.60f;
+	neptune->renderable.material.specularColor = glm::vec3(0.20f);
+	neptune->renderable.material.shininess = 24.0f;
 	neptune->Name = "Neptune";
 	universe.AddBody(neptune);
 

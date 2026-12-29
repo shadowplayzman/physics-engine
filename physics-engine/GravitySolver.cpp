@@ -12,9 +12,11 @@ void GravitySolver::ApplyGravity(std::vector<CelestialBody*>& bodies) {
 			double distance = glm::length(displacment);
 			const double G = Constants::G;
 
-			glm::dvec3 direction = glm::normalize(displacment);
+			// Skip overlapping bodies before dividing by distance (avoids NaN/inf).
 			if (distance == 0.0)
 				continue;
+
+			// F = G * m1 * m2 * r_vec / |r|^3 combines magnitude (1/r^2) and unit direction (r_vec/r).
 			glm::dvec3 gravityForce = (G * bodyA->mass * bodyB->mass * displacment) / (distance * distance * distance);
 
 			bodyA->AddForce(gravityForce);

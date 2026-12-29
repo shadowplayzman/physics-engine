@@ -11,9 +11,11 @@
 #include"SandBoxUI.h"
 #include"SimulationSettings.h"
 #include"SkySphere.h"
-#include "imgui.h"
+#include"PostProcessor.h"
+#include"imgui.h"
 #include"backends/imgui_impl_glfw.h"
 #include"backends/imgui_impl_opengl3.h"
+#include<algorithm>
 
 
 // size of the window
@@ -26,8 +28,25 @@ SimulationSettings simulationsettings;
 
 
 void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
+	// Forward scroll events to ImGui because registering this callback after ImGui init replaces ImGui's own callback.
+	ImGui_ImplGlfw_ScrollCallback(window, xoffset, yoffset);
+	if (ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().WantCaptureMouse) {
+		return;
+	}
+
 	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
-	camera->ProccessScroll(yoffset);
+	if (camera != nullptr) {
+		camera->ProccessScroll(yoffset);
+	}
+}
+
+void FramebufferSizeCallback(GLFWwindow* window, int newWidth, int newHeight) {
+	glViewport(0, 0, newWidth, newHeight);
+	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+	if (camera != nullptr) {
+		camera->width = newWidth;
+		camera->height = newHeight;
+	}
 }
 
 int main() {
@@ -64,15 +83,12 @@ int main() {
 
 	glfwSwapInterval(1);
 
-	//Init GLew
-	glewExperimental = GL_TRUE;
-
-	if (glewInit() != GLEW_OK) {
-		std::cout << "glew failed to intinialize" << "\n";
+	// Initialize GLAD to load OpenGL 3.3 Core function pointers from GLFW.
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+		std::cout << "GLAD failed to initialize\n";
 		glfwDestroyWindow(window);
 		glfwTerminate();
 		return 1;
-
 	}
 
 	IMGUI_CHECKVERSION();
@@ -94,14 +110,20 @@ int main() {
 	//running the shaderprogram function
 	Shader shaderProgram("default.vert", "default.frag");;
 
-	// running the shaders for the trails
+	//running the shaders for the trails
 	Shader trailShader("trail.vert", "trail.frag");
+
+	// Dedicated procedural shader for Saturn's rings (bands, gaps, and planet shadow).
+	Shader ringShader("saturn_ring.vert", "saturn_ring.frag");
 
 	//creating an object to use trailRender
 	TrailRenderer trailRenderer;
 
+	// Offscreen HDR framebuffer + bloom blur + depth-based AO + ACES tone mapping pipeline.
+	PostProcessor postProcessor(bufferwidth, bufferheight);
+
 	//defining the color position for the lights
-	glm::vec4 lightColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	glm::vec4 lightColor = glm::vec4(1.0f, 0.98f, 0.94f, 1.0f);
 	glm::vec3 lightPos = glm::vec3(0.5f, 0.5f, 0.5f);
 	glm::mat4 lightmodel = glm::mat4(1.0f);
 	lightmodel = glm::translate(lightmodel, lightPos);
@@ -137,24 +159,21 @@ int main() {
 	neptuneTexture
 	};
 
+	// Empty material placeholder used when invoking Mesh::Draw with the procedural ring shader.
 	Material saturnRingMaterial;
-
-	Texture saturnRingTexture("saturnRing.png", "diffuse", 0);
-
-	saturnRingMaterial.diffuseTexture = &saturnRingTexture;
-
-	saturnRingMaterial.diffusecolor = glm::vec3(0.83f, 0.80f, 0.68f);
-	saturnRingMaterial.specularColor = glm::vec3(0.1f);
-	saturnRingMaterial.shininess = 4.0f;
 
 
 	//enabled this to allow opengl to render objects with depth
 	glEnable(GL_DEPTH_TEST);
+	// Enable alpha blending so translucent orbit trails render with their shader alpha.
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	Camera camera(width, height, glm::vec3(0.0f, 0.0f, 150.0f));
-	//allow us to scroll to zoom in and out
+	Camera camera(bufferwidth, bufferheight, glm::vec3(0.0f, 0.0f, 150.0f));
+	//allow us to scroll to zoom in and out and resize the viewport properly
 	glfwSetWindowUserPointer(window, &camera);
 	glfwSetScrollCallback(window, ScrollCallback);
+	glfwSetFramebufferSizeCallback(window, FramebufferSizeCallback);
 
 	SandBoxUI ui;
 
@@ -184,23 +203,21 @@ int main() {
 		//get and handle user inputs
 		bool tabPressed = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
 
-		if (tabPressed && !tabWasPressed) {
-			currentTargetIndex++;
-			if (currentTargetIndex >= universe.BodyCount()) {
-				currentTargetIndex = 0;
-			}
+		if (tabPressed && !tabWasPressed && universe.BodyCount() > 0) {
+			currentTargetIndex = (currentTargetIndex + 1) % universe.BodyCount();
 			camera.SetTarget(universe.GetBody(currentTargetIndex));
 			simulationState = SimulationState::CameraTranstion;
 		}
 		tabWasPressed = tabPressed;
 
-		//calculating dt by subrating last frame from current frame
+		// Clamp raw frame delta so window drags or lag spikes don't fling planets out of orbit.
 		double currentFrame = glfwGetTime();
-		double dt = (currentFrame - lastFrame) *simulationsettings.TimeScale;
+		double rawDt = std::min(currentFrame - lastFrame, 0.05);
+		double dt = rawDt * simulationsettings.TimeScale;
 		lastFrame = currentFrame;
-		//clear buffer
-		glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		// Render the entire 3D scene into the HDR framebuffer (kept separate from ImGui).
+		postProcessor.Resize(camera.width, camera.height);
+		postProcessor.BeginScene();
 		skysphere.Draw(camera);
 
 		//updating the universe to all ohysics
@@ -217,9 +234,9 @@ int main() {
 			simulationState = SimulationState::Running;
 		}
 
-		//allows to control camera
-		//defining the fov,near angle and far angle fot the camera
-		camera.updateMatrix(90.0f, 0.1f, 100000.0f);
+		const float nearPlane = 0.1f;
+		const float farPlane = 100000.0f;
+		camera.updateMatrix(90.0f, nearPlane, farPlane);
 		if (simulationsettings.ResetRequested) {
 			universe.Clear();
 
@@ -233,32 +250,61 @@ int main() {
 		}
 		shaderProgram.Activate();
 
+		// Keep lightPos synced to the Sun's live rendered position so planets are lit accurately.
+		glm::vec3 sunRenderPos(0.0f);
+		for (CelestialBody* body : universe.bodies) {
+			if (body->Name == "Sun") {
+				sunRenderPos = glm::vec3(body->transform.position / Constants::Rendering::DistanceScale);
+				break;
+			}
+		}
+		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), sunRenderPos.x, sunRenderPos.y, sunRenderPos.z);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "ambientStrength"), simulationsettings.lighting.ambientStrength);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "globalAtmosphereStrength"), simulationsettings.lighting.atmosphereStrength);
+
 		//geting each body from the universe and rendering it also rendering its trail
 		for (CelestialBody* body : universe.bodies) {
 			body->renderable.Draw(shaderProgram, camera, body->transform, body->radius);
 			trailRenderer.Draw(*body, trailShader, camera);
 
 			if (body->Name == "Saturn") {
-				//draw saturn ring Here
+				// Draw Saturn's translucent procedural rings with depth-write disabled
+				// so transparent gaps don't hide stars, trails, or planets behind them.
 				double renderRadius = Renderable::CalculateRenderRadius(body->radius);
+				glm::vec3 saturnRenderPos = glm::vec3(body->transform.position / Constants::Rendering::DistanceScale);
 
 				Transform ringTransform;
 				glm::quat tilt = glm::angleAxis(glm::radians(26.7f), glm::vec3(0.0f, 0.0f, 1.0f));
 
-				ringTransform.position = body->transform.position/Constants::Rendering::DistanceScale;
-				ringTransform.rotation = body->transform.rotation*tilt;
-				ringTransform.scale = glm::vec3(renderRadius*2.2f);
+				ringTransform.position = saturnRenderPos;
+				ringTransform.rotation = body->transform.rotation * tilt;
+				// CreateRing(1.25f, 2.35f) already stores radii relative to Saturn's radius, so scale by renderRadius directly.
+				ringTransform.scale = glm::vec3(renderRadius);
 
+				ringShader.Activate();
+				glUniform3f(glGetUniformLocation(ringShader.ID, "lightPos"), sunRenderPos.x, sunRenderPos.y, sunRenderPos.z);
+				glUniform4f(glGetUniformLocation(ringShader.ID, "lightColor"), lightColor.x, lightColor.y, lightColor.z, lightColor.w);
+				glUniform3f(glGetUniformLocation(ringShader.ID, "planetPos"), saturnRenderPos.x, saturnRenderPos.y, saturnRenderPos.z);
+				glUniform1f(glGetUniformLocation(ringShader.ID, "planetRadius"), static_cast<float>(renderRadius));
+
+				glDepthMask(GL_FALSE);
 				saturnRingMesh.Draw(
-					shaderProgram,
+					ringShader,
 					camera,
 					ringTransform.GetMatrix(),
 					ringTransform.position,
 					ringTransform.rotation,
 					ringTransform.scale,
 					saturnRingMaterial);
+				glDepthMask(GL_TRUE);
+
+				// Restore the main planet shader for subsequent bodies in the loop.
+				shaderProgram.Activate();
 			}
 		}
+		// Apply bloom, depth-based AO, exposure, ACES tone mapping, and gamma correction to the screen.
+		postProcessor.EndSceneAndDraw(simulationsettings.lighting, nearPlane, farPlane);
+
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -270,11 +316,23 @@ int main() {
 
 
 	//cleanup
-
+	universe.Clear();
+	postProcessor.Delete();
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext();
 	shaderProgram.Delete();
+	trailShader.Delete();
+	ringShader.Delete();
+	sunTexture.Delete();
+	mercuryTexture.Delete();
+	venusTexture.Delete();
+	earthTexture.Delete();
+	marsTexture.Delete();
+	jupiterTexture.Delete();
+	saturnTexture.Delete();
+	uranusTexture.Delete();
+	neptuneTexture.Delete();
 	glfwDestroyWindow(window);
 	glfwTerminate();
 

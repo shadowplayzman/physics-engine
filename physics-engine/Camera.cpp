@@ -26,7 +26,9 @@ glm::mat4 Camera::GetViewMatrix()const {
 	return glm::lookAt(Position, Target, Up);
 }
 glm::mat4 Camera::GetProjectionMatrix() const {
-	return glm::perspective(glm::radians(90.0f), (float)width / (float)height, 0.1f, 100000.0f);
+	// Guard against height == 0 (e.g. when the window is minimized) to avoid division by zero.
+	float aspect = (height > 0) ? (float)width / (float)height : 1.0f;
+	return glm::perspective(glm::radians(90.0f), aspect, 0.1f, 100000.0f);
 }
 
 //updates the matrix 
@@ -34,9 +36,9 @@ void Camera::updateMatrix(float FOVdeg, float nearPlane, float farPlane) {
 	glm::mat4 view = glm::mat4(1.0f);
 	glm::mat4 projection = glm::mat4(1.0f);
 
-
+	float aspect = (height > 0) ? (float)width / (float)height : 1.0f;
 	view = glm::lookAt(Position , Target, Up);
-	projection = glm::perspective(glm::radians(FOVdeg), (float)width / (float)height, nearPlane, farPlane);
+	projection = glm::perspective(glm::radians(FOVdeg), aspect, nearPlane, farPlane);
 	camMatrix = projection * view;
 }
 
@@ -57,6 +59,11 @@ void Camera::ProccessScroll(double offset) {
 }
 //we can set target to which we want to revolve our camera around
 void Camera::SetTarget(CelestialBody* body) {
+	if (body == nullptr) {
+		targetBody = nullptr;
+		transitioning = false;
+		return;
+	}
 	targetBody = body;
 	TransitionTarget =glm::vec3(body->transform.position /Constants::Rendering::DistanceScale);
 	double renderRadius = Renderable::CalculateRenderRadius(body->radius);
@@ -87,7 +94,7 @@ void Camera::Inputs(GLFWwindow* window) {
 	}
 	ImGuiIO& io = ImGui::GetIO();
 
-	if (io.WantCaptureMouse)
+	if (io.WantCaptureMouse || width <= 0 || height <= 0)
 	{
 		return;
 	}

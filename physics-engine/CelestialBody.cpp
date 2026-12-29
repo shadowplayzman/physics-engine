@@ -15,7 +15,10 @@ void CelestialBody::AddForce(const glm::dvec3& force) {
 }
 
 void CelestialBody::Integrate(double dt) {
-
+	// Guard against zero or negative mass so a=F/m never produces NaN.
+	if (mass <= 0.0) {
+		return;
+	}
 
 	accelration = accumulatedForce / mass;
 
