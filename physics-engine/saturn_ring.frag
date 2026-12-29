@@ -64,6 +64,8 @@ void main()
     vec3 ringColor = mix(cColor, bColor, smoothstep(0.18, 0.28, r));
     ringColor = mix(ringColor, aColor, smoothstep(0.56, 0.68, r));
     ringColor *= (0.90 + 0.12 * sin(r * 190.0));
+    // Convert hand-picked sRGB ring colors to linear space for the HDR pipeline.
+    ringColor = pow(max(ringColor, vec3(0.0)), vec3(2.2));
 
     // Two-sided illumination so thin icy particles stay softly lit from above and below.
     vec3 lightVec = lightPos - crntPos;

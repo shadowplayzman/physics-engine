@@ -23,9 +23,10 @@ void SkySphere::Draw(Camera& camera)
     shader.Activate();
 
     glDepthMask(GL_FALSE);
-    // Enable face culling so GL_FRONT actually hides the outside and draws the inside of the sphere.
+    // CreateSphere's triangles wind counter-clockwise when viewed from INSIDE the sphere,
+    // so the inner surface is the front face. Cull GL_BACK to keep the stars visible.
     glEnable(GL_CULL_FACE);
-    glCullFace(GL_FRONT);
+    glCullFace(GL_BACK);
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), camera.Position);
     model = glm::scale(model, glm::vec3(50000.0f));
@@ -40,7 +41,6 @@ void SkySphere::Draw(Camera& camera)
         material
     );
 
-    glCullFace(GL_BACK);
     glDisable(GL_CULL_FACE);
     glDepthMask(GL_TRUE);
 }

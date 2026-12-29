@@ -71,6 +71,11 @@ void Mesh::Draw(Shader& shader,
 	// GLSL `bool` uniforms must be uploaded with glUniform1i (glUniform1f triggers GL_INVALID_OPERATION).
 	glUniform1i(glGetUniformLocation(shader.ID, "materialEmissive"), material.emissive ? 1 : 0);
 	glUniform1f(glGetUniformLocation(shader.ID, "materialEmissionStrength"), material.emissionStrength);
+	glUniform3f(glGetUniformLocation(shader.ID, "materialAtmosphereColor"),
+		material.atmosphereColor.x,
+		material.atmosphereColor.y,
+		material.atmosphereColor.z);
+	glUniform1f(glGetUniformLocation(shader.ID, "materialAtmosphereStrength"), material.atmosphereStrength);
 
 	glUniform3f(glGetUniformLocation(shader.ID, "camPos"), camera.Position.x, camera.Position.y, camera.Position.z);
 	camera.Matrix(shader, "camMatrix");

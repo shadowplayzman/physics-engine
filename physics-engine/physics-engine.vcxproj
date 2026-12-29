@@ -172,6 +172,7 @@
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="mesh.cpp" />
     <ClCompile Include="PlanetSpawner.cpp" />
+    <ClCompile Include="PostProcessor.cpp" />
     <ClCompile Include="PrimitiveMeshFactory.cpp" />
     <ClCompile Include="Renderable.cpp" />
     <ClCompile Include="SandBoxUI.cpp" />
@@ -188,8 +189,12 @@
     <ClCompile Include="VBO.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="bloom_extract.frag" />
+    <None Include="blur.frag" />
+    <None Include="composite.frag" />
     <None Include="default.frag" />
     <None Include="default.vert" />
+    <None Include="postprocess.vert" />
     <None Include="saturn_ring.frag" />
     <None Include="saturn_ring.vert" />
     <None Include="skysphere.frag" />
@@ -215,6 +220,7 @@
     <ClInclude Include="Material.h" />
     <ClInclude Include="mesh.h" />
     <ClInclude Include="PlanetSpawer.h" />
+    <ClInclude Include="PostProcessor.h" />
     <ClInclude Include="PrimitiveMeshFactory.h" />
     <ClInclude Include="Renderable.h" />
     <ClInclude Include="SandBoxUI.h" />

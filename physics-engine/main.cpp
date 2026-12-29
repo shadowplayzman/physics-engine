@@ -11,6 +11,7 @@
 #include"SandBoxUI.h"
 #include"SimulationSettings.h"
 #include"SkySphere.h"
+#include"PostProcessor.h"
 #include"imgui.h"
 #include"backends/imgui_impl_glfw.h"
 #include"backends/imgui_impl_opengl3.h"
@@ -118,8 +119,11 @@ int main() {
 	//creating an object to use trailRender
 	TrailRenderer trailRenderer;
 
+	// Offscreen HDR framebuffer + bloom blur + depth-based AO + ACES tone mapping pipeline.
+	PostProcessor postProcessor(bufferwidth, bufferheight);
+
 	//defining the color position for the lights
-	glm::vec4 lightColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	glm::vec4 lightColor = glm::vec4(1.0f, 0.98f, 0.94f, 1.0f);
 	glm::vec3 lightPos = glm::vec3(0.5f, 0.5f, 0.5f);
 	glm::mat4 lightmodel = glm::mat4(1.0f);
 	lightmodel = glm::translate(lightmodel, lightPos);
@@ -211,9 +215,9 @@ int main() {
 		double rawDt = std::min(currentFrame - lastFrame, 0.05);
 		double dt = rawDt * simulationsettings.TimeScale;
 		lastFrame = currentFrame;
-		//clear buffer
-		glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		// Render the entire 3D scene into the HDR framebuffer (kept separate from ImGui).
+		postProcessor.Resize(camera.width, camera.height);
+		postProcessor.BeginScene();
 		skysphere.Draw(camera);
 
 		//updating the universe to all ohysics
@@ -230,9 +234,9 @@ int main() {
 			simulationState = SimulationState::Running;
 		}
 
-		//allows to control camera
-		//defining the fov,near angle and far angle fot the camera
-		camera.updateMatrix(90.0f, 0.1f, 100000.0f);
+		const float nearPlane = 0.1f;
+		const float farPlane = 100000.0f;
+		camera.updateMatrix(90.0f, nearPlane, farPlane);
 		if (simulationsettings.ResetRequested) {
 			universe.Clear();
 
@@ -255,6 +259,8 @@ int main() {
 			}
 		}
 		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), sunRenderPos.x, sunRenderPos.y, sunRenderPos.z);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "ambientStrength"), simulationsettings.lighting.ambientStrength);
+		glUniform1f(glGetUniformLocation(shaderProgram.ID, "globalAtmosphereStrength"), simulationsettings.lighting.atmosphereStrength);
 
 		//geting each body from the universe and rendering it also rendering its trail
 		for (CelestialBody* body : universe.bodies) {
@@ -296,6 +302,9 @@ int main() {
 				shaderProgram.Activate();
 			}
 		}
+		// Apply bloom, depth-based AO, exposure, ACES tone mapping, and gamma correction to the screen.
+		postProcessor.EndSceneAndDraw(simulationsettings.lighting, nearPlane, farPlane);
+
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -308,6 +317,7 @@ int main() {
 
 	//cleanup
 	universe.Clear();
+	postProcessor.Delete();
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext();

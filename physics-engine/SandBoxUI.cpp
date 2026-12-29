@@ -87,6 +87,20 @@ void SandBoxUI::DrawSimulationWindow(SimulationSettings& settings, SimulationSta
     ImGui::Text("FPS %.1f", ImGui::GetIO().Framerate);
     DrawSimulationTime(settings.SimulationTime);
 
+    ImGui::Separator();
+    if (ImGui::CollapsingHeader("Lighting")) {
+        LightingSettings& l = settings.lighting;
+        ImGui::Checkbox("Bloom (Sun Glow)", &l.bloomEnabled);
+        ImGui::SliderFloat("Bloom Threshold", &l.bloomThreshold, 0.5f, 3.0f, "%.2f");
+        ImGui::SliderFloat("Bloom Intensity", &l.bloomIntensity, 0.0f, 2.0f, "%.2f");
+        ImGui::SliderFloat("Exposure", &l.exposure, 0.3f, 2.5f, "%.2f");
+        ImGui::Separator();
+        ImGui::Checkbox("Ambient Occlusion", &l.aoEnabled);
+        ImGui::SliderFloat("AO Strength", &l.aoStrength, 0.0f, 1.5f, "%.2f");
+        ImGui::SliderFloat("Ambient Fill", &l.ambientStrength, 0.0f, 0.4f, "%.2f");
+        ImGui::SliderFloat("Atmosphere Glow", &l.atmosphereStrength, 0.0f, 2.0f, "%.2f");
+    }
+
     ImGui::End();
 
 

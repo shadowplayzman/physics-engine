@@ -1,5 +1,6 @@
 #include"Texture.h"
 #include<stdexcept>
+#include<string>
 
 Texture::Texture(const char* image, const char* textype, GLuint slot) {
 	type = textype;
@@ -27,10 +28,14 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
+	// Decode diffuse color textures from sRGB to linear so HDR lighting math is physically accurate.
+	// (Final gamma encoding happens once in composite.frag.)
+	const bool isDiffuse = (std::string(textype) == "diffuse");
+
 	if (numColch == 4) {
 		glTexImage2D(GL_TEXTURE_2D,
 			0,
-			GL_RGBA,
+			isDiffuse ? GL_SRGB_ALPHA : GL_RGBA,
 			widthImg,
 			heightImg,
 			0,
@@ -41,7 +46,7 @@ Texture::Texture(const char* image, const char* textype, GLuint slot) {
 	else if (numColch == 3) {
 		glTexImage2D(GL_TEXTURE_2D,
 			0,
-			GL_RGB,
+			isDiffuse ? GL_SRGB : GL_RGB,
 			widthImg,
 			heightImg,
 			0,

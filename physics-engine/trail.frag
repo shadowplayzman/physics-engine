@@ -5,6 +5,7 @@ out vec4 FragColor;
 uniform vec3 trailColor;
 void main()
 {
-	// With GL_BLEND enabled, 0.65 keeps trails softly translucent without disappearing.
-	FragColor = vec4(trailColor, 0.65);
+	// Convert trail color to linear space so it stays true to color after tone mapping + gamma.
+	vec3 linearColor = pow(max(trailColor, vec3(0.0)), vec3(2.2));
+	FragColor = vec4(linearColor, 0.65);
 }
